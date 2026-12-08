@@ -39,7 +39,8 @@ jobs:
           release_json="$(curl -fsSL \
             -H "Authorization: Bearer $LIVEX_READ_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/lucasmoraesm6/LiveX/releases/latest)"
+            https://api.github.com/repos/lucasmoraesm6/LiveX/releases?per_page=20)"
+          release_json="$(printf '%s' "$release_json" | jq -c '[.[] | select(.draft == false)] | sort_by(.published_at) | last')"
           for asset_name in app-release.apk; do
             asset_url="$(printf '%s' "$release_json" | jq -r --arg name "$asset_name" '.assets[] | select(.name == $name) | .url' | head -n 1)"
             if [ -z "$asset_url" ] || [ "$asset_url" = "null" ]; then
